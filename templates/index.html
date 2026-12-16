@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои увлечения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="/">Мои <em>увлечения</em></a>
+    <a class="admin-link" href="/admin">Админка ↗</a>
+  </header>
+  <main class="home">
+    <section class="intro">
+      <p class="eyebrow">ЛИЧНОЕ РЕЗЮME / ОТДЫХ</p>
+      <h1>То, чем я люблю<br><span>заниматься</span></h1>
+      <p>Коллекция простых увлечений для свободного времени: от творчества до активного отдыха.</p>
+      <a class="round-link" href="/hobby/{{ hobbies[0].slug }}">Смотреть<br>коллекцию <b>↓</b></a>
+    </section>
+    <section class="home-cards" aria-label="Увлечения">
+      {% for hobby in hobbies[:6] %}
+      <a class="mini-card" href="/hobby/{{ hobby.slug }}" style="--accent: {{ hobby.accent }}">
+        <span>{{ '%02d' % loop.index }}</span>
+        <strong>{{ hobby.title }}</strong>
+        <small>{{ hobby.category }}</small>
+      </a>
+      {% endfor %}
+    </section>
+  </main>
+  <footer><span>Учебная практика · 2026</span><span>7 увлечений</span></footer>
+</body>
+</html>

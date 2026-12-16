@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — мои увлечения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <header class="admin-header">
+      <h1>Админка увлечений</h1>
+      <a class="back-link" href="/">← На сайт</a>
+    </header>
+    <div class="admin-grid">
+      <aside class="hobby-list" id="hobby-list"></aside>
+      <section class="editor">
+        <div class="editor-heading">
+          <h2 id="editor-title">Новое увлечение</h2>
+          <button class="new-button" id="new-hobby">＋ Добавить</button>
+        </div>
+        <form id="hobby-form" class="editor-form">
+          <input type="hidden" name="id">
+          <label class="field">Название<input name="title" required></label>
+          <label class="field">Адрес страницы<input name="slug" required placeholder="naprimer-risovanie"></label>
+          <label class="field">Категория<input name="category" required></label>
+          <label class="field">Порядок на сайте<input name="sort_order" type="number" value="1"></label>
+          <label class="field full">Короткое описание<input name="subtitle"></label>
+          <label class="field full">Полное описание<textarea name="description" rows="4"></textarea></label>
+          <label class="field">Цвет акцента<input name="accent" type="color" value="#d9c9ff"></label>
+          <label class="field full">Фотография
+            <span class="image-control">
+              <img class="image-preview" id="image-preview" alt="">
+              <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <input type="hidden" name="image" id="image-url">
+            </span>
+          </label>
+          <p class="admin-error" id="admin-error"></p>
+          <div class="admin-actions">
+            <button type="button" class="delete-button" id="delete-hobby">Удалить</button>
+            <button type="submit" class="save-button">Сохранить</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+</body>
+</html>

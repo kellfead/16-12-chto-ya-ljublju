@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ hobby.title }} — мои увлечения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="/">Мои <em>увлечения</em></a>
+    <nav class="hobby-nav" aria-label="Увлечения">
+      {% for item in hobbies %}
+      <a href="/hobby/{{ item.slug }}" class="{{ 'active' if item.id == hobby.id else '' }}">{{ item.title }}</a>
+      {% endfor %}
+    </nav>
+    <a class="admin-link" href="/admin">Админка ↗</a>
+  </header>
+  <main class="detail">
+    <section class="detail-copy">
+      <p class="eyebrow">{{ hobby.category }}</p>
+      <span class="detail-number">{{ '%02d' % position }}</span>
+      <h1>{{ hobby.title }}</h1>
+      <h2>{{ hobby.subtitle }}</h2>
+      <p class="description">{{ hobby.description }}</p>
+      <div class="pager">
+        <a href="/hobby/{{ previous_hobby.slug }}" aria-label="Предыдущее увлечение">←</a>
+        <span>{{ position }} / {{ total }}</span>
+        <a href="/hobby/{{ next_hobby.slug }}" aria-label="Следующее увлечение">→</a>
+      </div>
+    </section>
+    <section class="detail-image" style="--accent: {{ hobby.accent }}">
+      {% if hobby.image %}
+      <img src="{{ hobby.image }}" alt="{{ hobby.title }}">
+      {% else %}
+      <div class="placeholder">
+        <span></span><i></i>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+  <footer><span>Увлечения · учебная практика</span><span>Страница {{ position }}</span></footer>
+</body>
+</html>
