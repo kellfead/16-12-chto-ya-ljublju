@@ -14,7 +14,10 @@
       <a href="/hobby/{{ item.slug }}" class="{{ 'active' if item.id == hobby.id else '' }}">{{ item.title }}</a>
       {% endfor %}
     </nav>
-    <a class="admin-link" href="/admin">Админка ↗</a>
+    <div class="header-actions">
+      <a class="game-link" href="/snake">Змейка</a>
+      <a class="admin-link" href="/admin">Админка ↗</a>
+    </div>
   </header>
   <main class="detail">
     <section class="detail-copy">

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Змейка — мои увлечения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="/">Мои <em>увлечения</em></a>
+    <nav class="hobby-nav" aria-label="Разделы">
+      <a href="/">Главная</a>
+      <a class="active" href="/snake">Змейка</a>
+    </nav>
+    <div class="header-actions">
+      <a class="game-link" href="/snake">Новая игра</a>
+      <a class="admin-link" href="/admin">Админка ↗</a>
+    </div>
+  </header>
+  <main class="game-page">
+    <section class="game-copy">
+      <p class="eyebrow">МИНИ-ИГРА / ПАМЯТЬ И РЕАКЦИЯ</p>
+      <h1>Змейка</h1>
+      <p>Собирай вкусные моменты, не урони нить и не врежься в себя.</p>
+      <div class="game-stats">
+        <div><span>Счёт</span><strong id="score">0</strong></div>
+        <div><span>Рекорд</span><strong id="best">0</strong></div>
+      </div>
+      <button class="game-start" id="startButton" type="button">Начать игру</button>
+    </section>
+    <section class="game-board-wrap" aria-label="Игровое поле">
+      <canvas id="snakeCanvas" width="480" height="480"></canvas>
+      <div class="game-overlay" id="gameOverlay">
+        <strong id="overlayTitle">Готовы?</strong>
+        <span id="overlayText">Управление: стрелки или WASD</span>
+      </div>
+    </section>
+  </main>
+  <div class="touch-controls" aria-label="Управление">
+    <button type="button" data-direction="up" aria-label="Вверх">↑</button>
+    <button type="button" data-direction="left" aria-label="Влево">←</button>
+    <button type="button" data-direction="down" aria-label="Вниз">↓</button>
+    <button type="button" data-direction="right" aria-label="Вправо">→</button>
+  </div>
+  <footer><span>Мои увлечения · игра</span><span id="gameStatus">Пауза</span></footer>
+  <script src="{{ url_for('static', filename='snake.js') }}"></script>
+</body>
+</html>

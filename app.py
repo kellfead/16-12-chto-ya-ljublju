@@ -123,6 +123,11 @@ def admin():
     return render_template("admin.html")
 
 
+@app.get("/snake")
+def snake():
+    return render_template("snake.html")
+
+
 @app.get("/static/<path:filename>")
 def static_files(filename):
     return send_from_directory(app.static_folder, filename)

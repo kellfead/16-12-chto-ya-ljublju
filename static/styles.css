@@ -5,6 +5,8 @@ a { color:inherit; text-decoration:none; }
 .header { height:82px; margin:0 4%; display:grid; grid-template-columns:220px 1fr auto; align-items:center; border-bottom:1px solid var(--line); }
 .logo { font-size:20px; font-weight:800; letter-spacing:-1px; }
 .logo em { color:#9a8060; font-style:normal; }
+.header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+.game-link { min-height:38px; padding:0 13px; display:inline-flex; align-items:center; border-radius:999px; background:#201f1a; color:#fff; font-size:10px; font-weight:800; }
 .admin-link { min-height:38px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; font-size:10px; font-weight:800; }
 .hobby-nav { display:flex; justify-content:center; gap:16px; }
 .hobby-nav a { color:#858179; font-size:9px; font-weight:800; }
@@ -88,6 +90,23 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
 .delete-button { margin-right:auto; color:#a64e4e; background:transparent; }
 .save-button { border-color:var(--ink); background:var(--ink); color:#fff; }
 
+.game-page { min-height:calc(100vh - 132px); margin:0 4%; display:grid; grid-template-columns:38% 62%; align-items:center; }
+.game-copy { padding-right:48px; }
+.game-copy h1 { margin:0 0 18px; font-size:clamp(50px,7vw,88px); line-height:.9; letter-spacing:-5px; }
+.game-copy > p:not(.eyebrow) { max-width:390px; color:#68665f; font-size:13px; line-height:1.8; }
+.game-stats { margin:28px 0 22px; display:flex; gap:10px; }
+.game-stats div { width:116px; min-height:78px; padding:13px 15px; display:grid; align-content:center; border:1px solid var(--line); border-radius:8px 36px 8px 8px; background:rgba(255,255,255,.42); }
+.game-stats span { color:#77746b; font-size:9px; font-weight:800; text-transform:uppercase; }
+.game-stats strong { margin-top:5px; font-size:25px; }
+.game-start { min-height:44px; padding:0 18px; border:0; border-radius:999px; background:#e5a36f; color:#fff; font-size:10px; font-weight:800; cursor:pointer; }
+.game-board-wrap { position:relative; width:min(480px,70vh); aspect-ratio:1; margin-left:auto; border:14px solid #ded7c7; border-radius:8px 110px 8px 8px; background:#e9e3d6; box-shadow:0 24px 50px rgba(32,31,26,.09); }
+#snakeCanvas { width:100%; height:100%; display:block; border-radius:2px 94px 2px 2px; }
+.game-overlay { position:absolute; inset:14px 14px 14px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:2px 94px 2px 2px; background:rgba(243,239,230,.82); backdrop-filter:blur(3px); text-align:center; transition:opacity .18s; }
+.game-overlay.hidden { opacity:0; pointer-events:none; }
+.game-overlay strong { font-family:Georgia,serif; font-size:29px; font-style:italic; }
+.game-overlay span { margin-top:8px; color:#77746b; font-size:10px; }
+.touch-controls { display:none; }
+
 @media(max-width:850px){
   .header { grid-template-columns:1fr auto; }
   .hobby-nav { display:none; }
@@ -99,10 +118,16 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
   .detail { grid-template-columns:44% 56%; }
   .detail-image { margin:18px; }
   .admin-grid { grid-template-columns:220px 1fr; }
+  .game-page { grid-template-columns:36% 64%; }
+  .game-copy { padding-right:20px; }
+  .game-board-wrap { width:min(440px,60vh); }
 }
 @media(max-width:620px){
   .header { height:68px; margin:0 16px; }
   .logo { font-size:16px; }
+  .header-actions { gap:5px; }
+  .game-link { min-height:34px; padding:0 10px; }
+  .admin-link { min-height:34px; padding:0 9px; }
   .home { min-height:calc(100vh - 118px); margin:0 16px; }
   .intro h1 { font-size:43px; letter-spacing:-3px; }
   .intro > p:not(.eyebrow) { max-width:280px; }
@@ -125,4 +150,19 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
   .editor-form { grid-template-columns:1fr; }
   .field.full,.admin-error,.admin-actions { grid-column:1; }
   .image-control { align-items:flex-start; flex-direction:column; }
+  .game-page { min-height:auto; margin:0 16px; grid-template-columns:1fr; }
+  .game-copy { padding:28px 0 20px; }
+  .game-copy h1 { font-size:48px; letter-spacing:-3px; }
+  .game-copy > p:not(.eyebrow) { margin:10px 0; }
+  .game-stats { margin:16px 0; }
+  .game-stats div { width:96px; min-height:62px; }
+  .game-board-wrap { width:100%; border-width:8px; border-radius:8px 70px 8px 8px; margin:0 0 16px; }
+  #snakeCanvas { border-radius:2px 60px 2px 2px; }
+  .game-overlay { inset:8px; border-radius:2px 60px 2px 2px; }
+  .touch-controls { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); justify-content:center; gap:6px; margin:0 0 16px; }
+  .touch-controls button { border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); font-size:16px; }
+  .touch-controls [data-direction="up"] { grid-column:2; }
+  .touch-controls [data-direction="left"] { grid-column:1; grid-row:2; }
+  .touch-controls [data-direction="down"] { grid-column:2; grid-row:2; }
+  .touch-controls [data-direction="right"] { grid-column:3; grid-row:2; }
 }
