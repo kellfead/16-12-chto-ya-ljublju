@@ -1,9 +1,13 @@
+import functools
 import os
+import secrets
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 ROOT = Path(__file__).resolve().parent
@@ -13,6 +17,8 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.secret_key = os.environ.get("HOBBY_SECRET_KEY") or secrets.token_hex(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 
 
 SCHEMA = """
@@ -27,6 +33,12 @@ CREATE TABLE IF NOT EXISTS hobbies (
     accent TEXT NOT NULL DEFAULT '#d9c9ff',
     sort_order INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('user', 'admin'))
+);
 """
 
 SEED = [
@@ -40,11 +52,16 @@ SEED = [
 ]
 
 
+@contextmanager
 def connect_db():
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DATABASE)
     db.row_factory = sqlite3.Row
-    return db
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
 
 
 def initialize_database():
@@ -60,6 +77,50 @@ def initialize_database():
 
 
 initialize_database()
+
+
+def ensure_admin_account():
+    username = os.environ.get("HOBBY_ADMIN_USERNAME", "admin").strip()
+    password = os.environ.get("HOBBY_ADMIN_PASSWORD")
+    generated_password = password is None
+    if generated_password:
+        password = secrets.token_urlsafe(18)
+    if len(password) < 12:
+        raise RuntimeError("HOBBY_ADMIN_PASSWORD must contain at least 12 characters.")
+
+    with connect_db() as db:
+        if db.execute("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").fetchone():
+            return
+        existing = db.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
+        if existing:
+            raise RuntimeError(
+                f"Cannot bootstrap admin: username {username!r} is already registered as {existing['role']}."
+            )
+        db.execute(
+            "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')",
+            (username, generate_password_hash(password)),
+        )
+    if generated_password:
+        print(f"Initial admin account: username={username} password={password}")
+
+
+def admin_required(view):
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        if session.get("role") != "admin":
+            if request.path.startswith("/api/"):
+                status = 401 if not session.get("user_id") else 403
+                message = "Требуется вход администратора." if status == 401 else "Доступ разрешён только администраторам."
+                return jsonify({"error": message}), status
+            if not session.get("user_id"):
+                return redirect(url_for("login", next=request.path))
+            abort(403)
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def safe_next_url(target):
+    return target.startswith("/") and not target.startswith("//") and not target.startswith("/api/")
 
 
 def allowed_file(filename):
@@ -94,7 +155,7 @@ def hobby_payload():
 def home():
     with connect_db() as db:
         hobbies = [dict(row) for row in db.execute("SELECT * FROM hobbies ORDER BY sort_order, id").fetchall()]
-    return render_template("index.html", hobbies=hobbies)
+    return render_template("index.html", hobbies=hobbies, current_user=session.get("username"), role=session.get("role"))
 
 
 @app.get("/hobby/<slug>")
@@ -115,17 +176,71 @@ def hobby_page(slug):
         total=len(hobbies),
         previous_hobby=previous_hobby,
         next_hobby=next_hobby,
+        current_user=session.get("username"),
+        role=session.get("role"),
     )
 
 
 @app.get("/admin")
+@admin_required
 def admin():
-    return render_template("admin.html")
+    return render_template("admin.html", session_username=session.get("username"))
 
 
 @app.get("/snake")
 def snake():
     return render_template("snake.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if len(username) < 3 or len(username) > 40:
+            flash("Имя пользователя должно содержать от 3 до 40 символов.", "error")
+        elif len(password) < 8:
+            flash("Пароль должен содержать не менее 8 символов.", "error")
+        else:
+            with connect_db() as db:
+                try:
+                    db.execute(
+                        "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'user')",
+                        (username, generate_password_hash(password)),
+                    )
+                except sqlite3.IntegrityError:
+                    flash("Это имя пользователя уже занято.", "error")
+                else:
+                    flash("Аккаунт создан. Теперь войдите.", "success")
+                    return redirect(url_for("login"))
+    return render_template("auth.html", mode="register")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    target = request.args.get("next", "")
+    if request.method == "POST":
+        target = request.form.get("next", "")
+        username = request.form.get("username", "").strip()
+        with connect_db() as db:
+            user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        if not user or not check_password_hash(user["password_hash"], request.form.get("password", "")):
+            flash("Неверное имя пользователя или пароль.", "error")
+        else:
+            session.clear()
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+            session["role"] = user["role"]
+            if safe_next_url(target) and (user["role"] == "admin" or target != "/admin"):
+                return redirect(target)
+            return redirect(url_for("admin") if user["role"] == "admin" else url_for("home"))
+    return render_template("auth.html", mode="login", next_url=target if safe_next_url(target) else "")
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
 
 
 @app.get("/static/<path:filename>")
@@ -141,6 +256,7 @@ def get_hobbies():
 
 
 @app.post("/api/hobbies")
+@admin_required
 def create_hobby():
     payload, error = hobby_payload()
     if error:
@@ -160,6 +276,7 @@ def create_hobby():
 
 
 @app.route("/api/hobbies/<int:hobby_id>", methods=["PUT", "DELETE"])
+@admin_required
 def update_hobby(hobby_id):
     if request.method == "DELETE":
         with connect_db() as db:
@@ -188,6 +305,7 @@ def update_hobby(hobby_id):
 
 
 @app.post("/api/upload")
+@admin_required
 def upload_image():
     file = request.files.get("image")
     if not file or not file.filename:
@@ -207,4 +325,5 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    ensure_admin_account()
+    app.run(host="127.0.0.1", port=5000, debug=False)

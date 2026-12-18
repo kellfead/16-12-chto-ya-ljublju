@@ -8,6 +8,9 @@ a { color:inherit; text-decoration:none; }
 .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
 .game-link { min-height:38px; padding:0 13px; display:inline-flex; align-items:center; border-radius:999px; background:#201f1a; color:#fff; font-size:10px; font-weight:800; }
 .admin-link { min-height:38px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; font-size:10px; font-weight:800; }
+.header-actions form,.admin-header-actions form { margin:0; }
+.auth-link { padding:8px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ink); cursor:pointer; font-size:9px; font-weight:800; white-space:nowrap; }
+.user-label { color:var(--muted); font-size:9px; white-space:nowrap; }
 .hobby-nav { display:flex; justify-content:center; gap:16px; }
 .hobby-nav a { color:#858179; font-size:9px; font-weight:800; }
 .hobby-nav a.active { color:var(--ink); }
@@ -62,6 +65,7 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
 .admin-shell { max-width:1180px; min-height:100vh; margin:auto; padding:25px 30px; }
 .admin-header { height:58px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
 .admin-header h1 { margin:0; font-size:20px; }
+.admin-header-actions { display:flex; align-items:center; gap:14px; color:var(--muted); font-size:9px; }
 .back-link { font-size:11px; font-weight:800; }
 .admin-grid { margin-top:24px; display:grid; grid-template-columns:270px 1fr; gap:18px; }
 .hobby-list,.editor { border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.55); }
@@ -89,6 +93,19 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
 .admin-actions { grid-column:1/-1; display:flex; justify-content:flex-end; }
 .delete-button { margin-right:auto; color:#a64e4e; background:transparent; }
 .save-button { border-color:var(--ink); background:var(--ink); color:#fff; }
+.auth-shell { width:min(440px,calc(100% - 32px)); margin:8vh auto; }
+.auth-shell > .logo { display:inline-block; margin-bottom:22px; }
+.auth-card { padding:27px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.65); }
+.auth-card .eyebrow { margin-bottom:12px; }
+.auth-card h1 { margin:0; font-size:29px; letter-spacing:-1px; }
+.auth-note,.auth-switch { color:var(--muted); font-size:11px; line-height:1.6; }
+.auth-form { margin:20px 0 14px; display:grid; gap:13px; }
+.auth-form .save-button { width:100%; margin-top:3px; cursor:pointer; }
+.auth-switch a { color:#8b6e4e; font-weight:800; }
+.flash-message { padding:9px 11px; border-radius:7px; font-size:10px; }
+.flash-message.error { background:#fae4e1; color:#9c3939; }
+.flash-message.success { background:#e2f1e7; color:#286c43; }
+.auth-card > .back-link { display:inline-block; margin-top:8px; }
 
 .game-page { min-height:calc(100vh - 132px); margin:0 4%; display:grid; grid-template-columns:38% 62%; align-items:center; }
 .game-copy { padding-right:48px; }
@@ -125,6 +142,9 @@ footer { height:50px; margin:0 4%; display:flex; align-items:center; justify-con
 @media(max-width:620px){
   .header { height:68px; margin:0 16px; }
   .logo { font-size:16px; }
+  .header-actions { gap:5px; }
+  .header-actions .user-label { display:none; }
+  .header-actions .auth-link { padding:7px; font-size:8px; }
   .header-actions { gap:5px; }
   .game-link { min-height:34px; padding:0 10px; }
   .admin-link { min-height:34px; padding:0 9px; }

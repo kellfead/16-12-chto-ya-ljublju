@@ -10,7 +10,11 @@
   <div class="admin-shell">
     <header class="admin-header">
       <h1>Админка увлечений</h1>
-      <a class="back-link" href="/">← На сайт</a>
+      <div class="admin-header-actions">
+        <span>{{ session_username }} · Администратор</span>
+        <form method="post" action="/logout"><button class="auth-link" type="submit">Выйти</button></form>
+        <a class="back-link" href="/">← На сайт</a>
+      </div>
     </header>
     <div class="admin-grid">
       <aside class="hobby-list" id="hobby-list"></aside>

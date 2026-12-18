@@ -11,7 +11,14 @@
     <a class="logo" href="/">Мои <em>увлечения</em></a>
     <div class="header-actions">
       <a class="game-link" href="/snake">Змейка</a>
-      <a class="admin-link" href="/admin">Админка ↗</a>
+      {% if role == 'admin' %}<a class="admin-link" href="/admin">Админка ↗</a>{% endif %}
+      {% if current_user %}
+      <span class="user-label">{{ current_user }} · {{ 'Администратор' if role == 'admin' else 'Пользователь' }}</span>
+      <form method="post" action="/logout"><button class="auth-link" type="submit">Выйти</button></form>
+      {% else %}
+      <a class="auth-link" href="/login">Войти</a>
+      <a class="auth-link" href="/register">Регистрация</a>
+      {% endif %}
     </div>
   </header>
   <main class="home">
@@ -22,7 +29,7 @@
       <a class="round-link" href="/hobby/{{ hobbies[0].slug }}">Смотреть<br>коллекцию <b>↓</b></a>
     </section>
     <section class="home-cards" aria-label="Увлечения">
-      {% for hobby in hobbies[:6] %}
+      {% for hobby in hobbies %}
       <a class="mini-card" href="/hobby/{{ hobby.slug }}" style="--accent: {{ hobby.accent }}">
         <span>{{ '%02d' % loop.index }}</span>
         <strong>{{ hobby.title }}</strong>
